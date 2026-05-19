@@ -1,0 +1,23 @@
+name: store-api
+port: 8080
+health: /health
+image: store-api:local
+
+needs: [postgres, kafka]
+
+depends:
+  - postgres:5432
+  - kafka:9092
+  - inventory-api:8081/health
+
+migration:
+  command: ["python", "-m", "app.migrate"]
+
+env:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: store_db
+  DB_USER: klight
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  KAFKA_TOPIC_SALE_CREATED: sale.created
+  INVENTORY_API_URL: http://inventory-api:8081
